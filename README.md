@@ -1,101 +1,93 @@
 # leaflet-picture-in-picture
 
-Add a Picture-in-Picture (PiP) control to a [Leaflet](https://leafletjs.com/) map. The map stays visible in a floating window while you switch tabs. When you bring it back, it keeps its view, layers and controls.
+[![npm version](https://img.shields.io/npm/v/leaflet-picture-in-picture)](https://www.npmjs.com/package/leaflet-picture-in-picture)
+[![CI status on main](https://github.com/geopusher/leaflet-picture-in-picture/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/geopusher/leaflet-picture-in-picture/actions/workflows/ci.yml)
 
-[Download](#download) · [Demo](https://geopusher.github.io/leaflet-picture-in-picture/) · [Plain HTML](#plain-html) · [Native ES modules](#native-es-modules) · [npm](#npm) · [Usage](#usage) · [API](#api)
+Add a [Picture-in-Picture](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API) (PiP) control to a [Leaflet](https://leafletjs.com/) map. The map stays visible in a floating window while you switch tabs. When you bring it back, it keeps its view, layers and controls.
+
+[Demo](https://geopusher.github.io/leaflet-picture-in-picture/) · [Installation](#installation) · [Usage](#usage) · [API](#api) · [Troubleshooting](#troubleshooting)
 
 ## Requirements
 
-- **Leaflet 2** and its stylesheet. Tested with Leaflet 2.0.0-beta.6. Leaflet 1.x is unsupported.
-- A browser with the [Document Picture-in-Picture API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API). Open the page directly over HTTPS or on localhost. The control stays hidden when the API is unavailable.
-
-## Download
-
-On the project’s GitHub page, open **Releases** and choose the latest release. Under **Assets**, download `leaflet-picture-in-picture-VERSION.zip` and extract it. The `dist/` folder contains the browser scripts, JavaScript source maps and CSS. You can use these files directly without installing npm.
-
-GitHub’s automatic **Source code (zip)** download contains the editable project. To generate `dist/` from that download, follow [Development](#development).
+- Leaflet v2 and its stylesheet. Tested with Leaflet 2.0.0-beta.6. Leaflet 1.x is unsupported.
+- A browser with [support for the Document Picture-in-Picture API](https://caniuse.com/wf-document-picture-in-picture). Open the page directly over HTTPS or on localhost. The control stays hidden when the API is unavailable.
 
 ## Installation
 
-Choose one method. If your page already uses `L` to create a Leaflet 2 map, use plain HTML.
+The examples assume you have a Leaflet v2 map called `map`. Choose the setup that matches how you load Leaflet.
 
 ### Plain HTML
 
-No npm or command line is needed. Download and extract the [latest release](https://github.com/geopusher/leaflet-picture-in-picture/releases/latest), then copy the `dist/` folder from the extracted archive into the same directory as your HTML page. This example uses `dist/leaflet-picture-in-picture.css` and `dist/leaflet-picture-in-picture-global.js`.
-
-Add these tags to the page’s `<head>`, before your own map script. If you already load Leaflet 2’s global script and CSS, keep them and add only the two plugin tags. Adjust the local paths if you put the files in another folder.
+If you use the global `L` object, add these tags to your page’s `<head>` before your map script. If you already load Leaflet v2 and its CSS, add only the two plugin tags.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css">
-<link rel="stylesheet" href="./dist/leaflet-picture-in-picture.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-picture-in-picture@0.2.3/dist/leaflet-picture-in-picture.css">
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
-<script src="./dist/leaflet-picture-in-picture-global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-picture-in-picture@0.2.3/dist/leaflet-picture-in-picture-global.js"></script>
 ```
 
-In your existing map script, add this line **after you create the map**. Replace `map` with your map variable if it has a different name.
+After creating the map, add the control.
 
 ```js
 const pip = new L.PictureInPictureControl().addTo(map);
 ```
 
-The control is ready to use. The [demo script](./demo/demo.js) shows a complete example.
-
-### Native ES modules
-
-Use this option if you write `import` statements in the browser without a bundler. Copy the built `dist/` folder next to your HTML page. Use Leaflet’s module build (`leaflet.js`) and the plugin’s module build (`leaflet-picture-in-picture.js`) together. Leave out both `-global.js` scripts.
-
-Add the stylesheets and import map to the page’s `<head>`, before any module that imports Leaflet. The import map lets the browser resolve `leaflet` to the same module for both your application and the plugin. If your page already has an import map, merge these entries into it.
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css">
-<link rel="stylesheet" href="./dist/leaflet-picture-in-picture.css">
-
-<script type="importmap">
-{
-  "imports": {
-    "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js",
-    "leaflet-picture-in-picture": "./dist/leaflet-picture-in-picture.js"
-  }
-}
-</script>
-<script type="module" src="./map.js"></script>
-```
-
-In `map.js`, add the control to your existing map. If you are starting from scratch, put `<div id="map"></div>` in the page body and give it a height in your stylesheet, for example `#map { height: 400px; }`. This example draws a marker without requiring a tile service.
-
-```js
-import {LeafletMap, CircleMarker} from 'leaflet';
-import {PictureInPictureControl} from 'leaflet-picture-in-picture';
-
-const map = new LeafletMap('map').setView([50.45, 30.52], 5);
-new CircleMarker([50.45, 30.52]).addTo(map).bindPopup('Kyiv');
-const pip = new PictureInPictureControl().addTo(map);
-```
-
-Serve the page over HTTPS or localhost. If your Content Security Policy restricts inline scripts, authorize the inline import map with a matching nonce or hash.
+See the [demo script](https://github.com/geopusher/leaflet-picture-in-picture/blob/main/demo/demo.js) for a complete example.
 
 ### npm
 
-For a bundler that supports CSS imports, download the release’s `.tgz` asset into your application folder. Replace `VERSION` with the release number and run this command there.
+If you already use Leaflet v2 with a bundler, install the plugin in your project.
 
 ```sh
-npm install "leaflet@^2.0.0-beta.1" ./leaflet-picture-in-picture-VERSION.tgz
+npm install leaflet-picture-in-picture
 ```
 
-Import the plugin and its styles where you create your map. Keep your existing Leaflet setup if you already have one.
+If you also need Leaflet, run `npm install leaflet@2.0.0-beta.6 leaflet-picture-in-picture` instead.
+
+With a bundler that supports CSS imports, use the following in your map module. Skip the first import if you already load Leaflet’s CSS.
 
 ```js
-import {LeafletMap} from 'leaflet';
 import 'leaflet/styles.css';
 import 'leaflet-picture-in-picture/styles.css';
 import {PictureInPictureControl} from 'leaflet-picture-in-picture';
 
-const map = new LeafletMap('map').setView([48.5, 31.2], 5);
+// After creating the map
 const pip = new PictureInPictureControl().addTo(map);
 ```
 
-This example expects an element with `id="map"` and a height set in CSS. Add your preferred layers. Use only one copy of Leaflet on the page.
+### Native ES modules
+
+For browser imports without a bundler, use the two stylesheet links from [Plain HTML](#plain-html). Replace both global scripts with this import map before your first module. If you already have an import map, merge these entries into it so your application and the plugin share one copy of Leaflet.
+
+```html
+<script type="importmap">
+{
+  "imports": {
+    "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js",
+    "leaflet-picture-in-picture": "https://cdn.jsdelivr.net/npm/leaflet-picture-in-picture@0.2.3/dist/leaflet-picture-in-picture.js"
+  }
+}
+</script>
+```
+
+In your map module, import Leaflet from `'leaflet'` and add the control.
+
+```js
+import {PictureInPictureControl} from 'leaflet-picture-in-picture';
+
+// After creating the map
+const pip = new PictureInPictureControl().addTo(map);
+```
+
+If your Content Security Policy restricts inline scripts, authorize the import map with a nonce or hash.
+
+### Self-hosting
+
+Download `leaflet-picture-in-picture-VERSION.zip` under **Assets** in the [latest GitHub release](https://github.com/geopusher/leaflet-picture-in-picture/releases/latest). Extract it and copy `dist/` next to your HTML page. In either browser example, replace the plugin URLs with `./dist/leaflet-picture-in-picture.css` and either `./dist/leaflet-picture-in-picture-global.js` (plain HTML) or `./dist/leaflet-picture-in-picture.js` (ES modules).
+
+GitHub’s **Source code (zip)** archive requires a [build](#development).
 
 ## Usage
 
@@ -210,7 +202,7 @@ For example, the [OpenStreetMap tile policy](https://operations.osmfoundation.or
 ## Integration notes
 
 - The browser allows one Document PiP window per tab.
-- Leaflet beta 6 listens on the original document for keyboard navigation. A PiP-only listener uses `KeyboardHandler.keys` when the map itself has focus.
+- Leaflet v2 beta 6 listens on the original document for keyboard navigation. A PiP-only listener uses `KeyboardHandler.keys` when the map itself has focus.
 - Keep the original parent mounted until return. Exit before replacing a component tree. An alternative container moves all its children.
 
 ## Development
