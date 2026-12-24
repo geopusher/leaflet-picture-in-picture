@@ -21,7 +21,7 @@ Choose one method. If your page already uses `L` to create a Leaflet 2 map, use 
 
 ### Plain HTML
 
-No npm or command line is needed. Copy the built `dist/` folder next to your HTML page. This example uses `dist/leaflet-picture-in-picture.css` and `dist/leaflet-picture-in-picture-global.js`.
+No npm or command line is needed. Download and extract the [latest release](https://github.com/geopusher/leaflet-picture-in-picture/releases/latest), then copy the `dist/` folder from the extracted archive into the same directory as your HTML page. This example uses `dist/leaflet-picture-in-picture.css` and `dist/leaflet-picture-in-picture-global.js`.
 
 Add these tags to the page’s `<head>`, before your own map script. If you already load Leaflet 2’s global script and CSS, keep them and add only the two plugin tags. Adjust the local paths if you put the files in another folder.
 
