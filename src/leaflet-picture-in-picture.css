@@ -1,0 +1,18 @@
+.leaflet-control-pip button {
+	display: grid;
+	place-items: center;
+}
+
+/* Scope these defaults to the document created by this control. */
+:where(html.leaflet-pip-document, html.leaflet-pip-document body) {
+	margin: 0;
+	height: 100%;
+}
+
+:where(html.leaflet-pip-document body > .leaflet-container) {
+	height: 100%;
+}
+
+:where(html.leaflet-pip-document) .leaflet-control-fullscreen {
+	display: none;
+}

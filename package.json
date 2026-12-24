@@ -1,0 +1,42 @@
+{
+  "name": "leaflet-picture-in-picture",
+  "homepage": "https://geopusher.github.io/leaflet-picture-in-picture/",
+  "description": "Move a live Leaflet map into Document Picture-in-Picture and back.",
+  "version": "0.2.3",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/PictureInPictureControl.d.ts",
+      "default": "./dist/leaflet-picture-in-picture.js"
+    },
+    "./styles.css": "./dist/leaflet-picture-in-picture.css",
+    "./global": "./dist/leaflet-picture-in-picture-global.js"
+  },
+  "files": [
+    "src/PictureInPictureControl.d.ts",
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css",
+    "./dist/leaflet-picture-in-picture-global.js"
+  ],
+  "scripts": {
+    "build": "node build/build.js",
+    "prepack": "npm run build",
+    "test": "npm run build && tsc --strict --noEmit --module nodenext test/types.ts && node --test test/browser.test.js",
+    "verify": "npm test && node build/package.js"
+  },
+  "peerDependencies": {
+    "leaflet": "^2.0.0-beta.1"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.4",
+    "leaflet": "2.0.0-beta.6",
+    "lightningcss": "^1.33.0",
+    "playwright": "^1.66.1",
+    "rollup": "^5.1.0",
+    "terser": "^5.51.4",
+    "typescript": "~5.9.3"
+  }
+}

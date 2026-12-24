@@ -1,0 +1,118 @@
+name: Plugin
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Create a public GitHub release from the current main version
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Leaflet PiP
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check release version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Tag does not match package.json" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Set npm repository URL in the runner workspace
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: npm pkg set repository.type=git "repository.url=git+https://github.com/$GITHUB_REPOSITORY.git"
+      - run: npm run verify
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verified-plugin
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  site:
+    name: Prepare demo
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: verified-plugin
+      - run: |
+          sha256sum --check SHA256SUMS
+          unzip -q "leaflet-picture-in-picture-$VERSION.zip"
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: leaflet-picture-in-picture
+
+  pages:
+    name: Deploy demo
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  release:
+    name: Create GitHub release
+    needs: verify
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release)
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: verified-plugin
+      - name: Publish the tested archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          sha256sum --check SHA256SUMS
+          tag="v$VERSION"
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            # Only create a new tag. An existing tag must never be repointed.
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "leaflet-picture-in-picture $tag" --generate-notes \
+            "leaflet-picture-in-picture-$VERSION.zip" "leaflet-picture-in-picture-$VERSION.tgz" SHA256SUMS

@@ -1,0 +1,53 @@
+name: Publish to npm
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing GitHub release version without the v prefix
+        required: true
+        type: string
+      publish:
+        description: Publish publicly to npm (leave off for a dry run)
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download and check the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" \
+            -p SHA256SUMS -p "leaflet-picture-in-picture-$VERSION.tgz"
+          file="leaflet-picture-in-picture-$VERSION.tgz"
+          test "$(sha256sum "$file")" = "$(grep -F "  $file" SHA256SUMS)"
+          tar -xOf "$file" package/package.json > manifest.json
+          node <<'JS'
+          const p = require('./manifest.json');
+          const assert = require('node:assert/strict');
+          assert.equal(p.name, 'leaflet-picture-in-picture');
+          assert.equal(p.version, process.env.VERSION);
+          assert.equal(p.repository.url, 'git+https://github.com/' + process.env.GITHUB_REPOSITORY + '.git');
+          JS
+      - name: Preview package
+        run: npm publish "leaflet-picture-in-picture-$VERSION.tgz" --ignore-scripts --access public --dry-run
+      - name: Publish via npm trusted publishing
+        if: inputs.publish
+        run: npm publish "leaflet-picture-in-picture-$VERSION.tgz" --ignore-scripts --access public

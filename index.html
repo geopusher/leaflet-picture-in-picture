@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>leaflet-picture-in-picture</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css">
+	<link rel="stylesheet" href="./dist/leaflet-picture-in-picture.css">
+	<link rel="stylesheet" href="./demo/demo.css">
+	<script defer src="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
+	<script defer src="./dist/leaflet-picture-in-picture-global.js"></script>
+	<script type="module" src="./demo/demo.js"></script>
+</head>
+<body>
+<main>
+	<header>
+		<h1>leaflet-picture-in-picture</h1>
+		<button id="toggle" type="button" disabled>Open picture-in-picture</button>
+	</header>
+	<p>Activate the <strong>Picture-in-Picture (PiP) control</strong> just below the map’s zoom buttons, then open a new browser tab. The map stays visible in a floating window, where you can still pan and zoom. When you return the map to this page, it keeps your view and any changes you made.</p>
+	<div id="map" aria-label="Picture-in-picture map"></div>
+	<footer>
+		<span role="status">Status: <strong id="status">Loading Leaflet…</strong></span>
+		<a href="https://github.com/geopusher/leaflet-picture-in-picture/blob/main/README.md">README</a>
+	</footer>
+</main>
+</body>
+</html>

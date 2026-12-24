@@ -1,0 +1,12 @@
+body { background:#f4f6f2; color:#142f32; font: 1rem/1.5 system-ui; margin:0 }
+main { max-width:1080px; margin:auto; padding:5vh 5vw }
+header, footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem }
+h1 { font-size:clamp(1.05rem,3vw,2rem); letter-spacing:.04em; color:#195e56; text-transform:uppercase; overflow-wrap:anywhere; margin:.4rem 0 }
+#map { background:#c7e2e8; border-radius:14px }
+main > #map { height:clamp(340px,59vh,760px); outline:1px solid #142f3226 }
+html.leaflet-pip-document #map { border-radius:0 }
+main button:not(.leaflet-control button) { border:0; border-radius:7px; background:#125952; color:white; padding:.9rem 1.2rem; font:inherit; cursor:pointer }
+main button:disabled { opacity:.58; cursor:default }
+footer { margin-top:1rem; font-size:.94rem }
+#status { font-weight:650; color:#195e56 }
+footer a { color:#195e56; text-underline-offset:.2em }
